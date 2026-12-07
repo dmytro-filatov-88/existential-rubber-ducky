@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Existential Rubber Ducky</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23104c5c'/%3E%3Cpath d='M10 47 Q21 43 32 47 T54 47 L54 56 Q32 60 10 56 Z' fill='%235ce1e6' opacity='0.65'/%3E%3Cpath d='M16 39 C15 30 22 25 27 25 C25 19 28 12 36 12 C43 12 47 17 47 23 C51 24 55 26 55 28 C55 30 50 31 46 31 C45 39 40 46 28 46 C20 46 17 43 16 39 Z' fill='%23ffd43b'/%3E%3Cpath d='M46 24 C51 24 56 26 56 28 C56 30 50 31 45 30 Z' fill='%23ff7b29'/%3E%3Ccircle cx='40' cy='20' r='3.1' fill='%23182026'/%3E%3Ccircle cx='41' cy='19' r='1' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --porcelain-light: #fcfaf5;
+      --porcelain-mid: #ebe4d5;
+      --porcelain-shadow: #cfc4b0;
+      --tile-bg: #dce8e8;
+      --water-top: #7ee3ea;
+      --water-mid: #38b6c9;
+      --water-deep: #15778c;
+      --chrome-light: #f4f7f9;
+      --chrome-mid: #b2bec6;
+      --chrome-dark: #5f6d75;
+      --ink: #16242b;
+      --muted: #4b6570;
+      --panel-bg: rgba(255, 253, 248, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.72);
+      --duck-yellow: #ffd633;
+      --duck-shade: #f0ad12;
+      --duck-beak: #ff7729;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: #143d49;
+      touch-action: none;
+    }
+
+    /* Main bathroom + ceramic tub frame */
+    .bathroom {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 250, 232, 0.25) 0%, transparent 55%),
+        linear-gradient(180deg, #b8ced2 0%, #9ab8bf 100%);
+      transition: filter 0.9s ease, background 0.9s ease;
+    }
+
+    /* Ceramic Tub Outer Rim */
+    .tub-rim {
+      position: absolute;
+      inset: 14px;
+      border-radius: 56px;
+      background: linear-gradient(160deg, var(--porcelain-light) 0%, var(--porcelain-mid) 52%, var(--porcelain-shadow) 100%);
+      box-shadow:
+        0 18px 42px rgba(13, 35, 43, 0.34),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 -8px 18px rgba(120, 108, 90, 0.28);
+      padding: 20px;
+      transition: background 0.9s ease, box-shadow 0.9s ease;
+    }
+
+    /* Inner Tub Basin */
+    .tub-basin {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #86ecf2 0%, #3abbd0 48%, #157489 100%);
+      box-shadow:
+        inset 0 12px 28px rgba(11, 56, 70, 0.45),
+        inset 0 -8px 24px rgba(12, 65, 82, 0.38),
+        0 2px 0 rgba(255, 255, 255, 0.8);
+      transition: background 0.9s ease, box-shadow 0.9s ease;
+    }
+
+    /* Abyssal Void Bath Mode */
+    body.abyss-mode .bathroom {
+      background: radial-gradient(circle at 50% 30%, #0d1633 0%, #050814 100%);
+    }
+
+    body.abyss-mode .tub-rim {
+      background: linear-gradient(160deg, #1b2238 0%, #101627 60%, #070b14 100%);
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.8),
+        inset 0 2px 8px rgba(116, 240, 255, 0.16),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    body.abyss-mode .tub-basin {
+      background: radial-gradient(circle at 50% 45%, #0e2c4a 0%, #061428 56%, #02050d 100%);
+      box-shadow:
+        inset 0 14px 40px rgba(0, 0, 0, 0.85),
+        inset 0 0 36px rgba(56, 224, 255, 0.14);
+    }
+
+    /* Water Canvas */
+    #water-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Steam Overlay */
+    .steam-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+    }
+
+    .steam-wisp {
+      position: absolute;
+      bottom: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
+      filter: blur(18px);
+      animation: steamRise var(--dur, 12s) ease-in-out infinite;
+      opacity: 0;
+    }
+
+    body.abyss-mode .steam-wisp {
+      background: radial-gradient(circle, rgba(72, 238, 255, 0.16) 0%, rgba(72, 238, 255, 0) 70%);
+    }
+
+    @keyframes steamRise {
+      0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.45; }
+      75% { opacity: 0.28; }
+      100% { transform: translate3d(var(--drift, 40px), -110vh, 0) scale(1.65); opacity: 0; }
+    }
+
+    /* Top Chrome Faucet Assembly */
+    .faucet-assembly {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding-top: 2px;
+      pointer-events: none;
+    }
+
+    .faucet-knob, .faucet-spout {
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .faucet-knob {
+      width: 34px;
+      height: 34px;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, var(--chrome-mid) 55%, var(--chrome-dark) 100%);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28), inset 0 1px 2px #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .faucet-knob::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .faucet-knob.hot::after { background: #e85545; }
+    .faucet-knob.cold::after { background: #3b9ee8; }
+    .faucet-knob:active { transform: scale(0.92) rotate(25deg); }
+
+    .faucet-spout {
+      width: 58px;
+      height: 52px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .faucet-spout svg {
+      width: 58px;
+      height: 52px;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.28));
+    }
+
+    .faucet-spout:hover { transform: translateY(1px); }
+    .faucet-spout:active { transform: scale(0.95); }
+
+    /* Running water stream from faucet */
+    .water-stream {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%) scaleY(0);
+      transform-origin: top center;
+      width: 14px;
+      height: 105px;
+      border-radius: 0 0 12px 12px;
+      background: linear-gradient(180deg, rgba(225, 252, 255, 0.85) 0%, rgba(125, 232, 245, 0.55) 60%, rgba(255,255,255,0) 100%);
+      box-shadow: 0 0 14px rgba(175, 248, 255, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 5;
+    }
+
+    .water-stream.active {
+      transform: translateX(-50%) scaleY(1);
+      opacity: 1;
+      animation: streamShimmer 0.35s linear infinite;
+    }
+
+    @keyframes streamShimmer {
+      0%, 100% { width: 13px; filter: brightness(1); }
+      50% { width: 16px; filter: brightness(1.15); }
+    }
+
+    /* Tub Rim Props: Soap Bar & Drain Plug */
+    .soap-dish {
+      position: absolute;
+      bottom: 8px;
+      right: 36px;
+      z-index: 15;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .soap-dish:hover { transform: translateY(-2px) rotate(-2deg); }
+    .soap-dish:active { transform: scale(0.92) rotate(4deg); }
+
+    .soap-bar {
+      width: 58px;
+      height: 30px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #ffd1e3 0%, #ff9ec4 55%, #eb6f9e 100%);
+      box-shadow:
+        0 5px 12px rgba(20, 40, 50, 0.28),
+        inset 0 3px 5px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 5px rgba(178, 49, 98, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(132, 27, 68, 0.72);
+      text-transform: uppercase;
+    }
+
+    .drain-control {
+      position: absolute;
+      bottom: 24px;
+      left: 26px;
+      z-index: 12;
+      width: 54px;
+      height: 54px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .drain-control:hover { transform: scale(1.08); }
+    .drain-control:active { transform: scale(0.94); }
+
+    .drain-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #182a33 0%, #0d1a20 55%, #8fa0a8 62%, #d9e2e7 85%, #65747d 100%);
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.65), 0 1px 3px rgba(255,255,255,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .drain-plug {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #4b565c 0%, #242b2f 75%, #111517 100%);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .drain-plug::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff, #8c9aa1);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .drain-control.pulled .drain-plug {
+      transform: translate(24px, -20px) scale(0.92);
+    }
+
+    .drain-label {
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.55);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Floating Rubber Ducky Container */
+    #duck-wrap {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 170px;
+      height: 170px;
+      margin-left: -85px;
+      margin-top: -85px;
+      z-index: 10;
+      cursor: grab;
+      will-change: transform;
+      touch-action: none;
+    }
+
+    #duck-wrap:active { cursor: grabbing; }
+
+    #duck-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 14px rgba(8, 48, 60, 0.36));
+      transition: filter 0.6s ease;
+    }
+
+    body.abyss-mode #duck-svg {
+      filter: drop-shadow(0 0 22px rgba(64, 240, 255, 0.45));
+    }
+
+    .duck-waterline {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 18px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+      animation: duckRipple 2.4s ease-out infinite;
+    }
+
+    @keyframes duckRipple {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    /* Speech Bubble */
+    #speech-bubble {
+      position: absolute;
+      z-index: 20;
+      max-width: min(360px, calc(100vw - 44px));
+      min-width: 210px;
+      padding: 15px 18px 14px;
+      border-radius: 22px;
+      background: rgba(255, 253, 247, 0.96);
+      color: #16232b;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 14px 32px rgba(10, 42, 54, 0.25),
+        0 2px 6px rgba(10, 42, 54, 0.12);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease, color 0.6s ease;
+    }
+
+    body.abyss-mode #speech-bubble {
+      background: rgba(12, 22, 46, 0.92);
+      color: #dcfaff;
+      border-color: rgba(88, 232, 255, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(72, 230, 255, 0.18);
+    }
+
+    #speech-bubble.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.95);
+    }
+
+    .speech-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0e7c90;
+      margin-bottom: 6px;
+    }
+
+    body.abyss-mode .speech-tag { color: #67ecff; }
+
+    .speech-text {
+      font-size: 15.5px;
+      line-height: 1.42;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .speech-sub {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b808a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.abyss-mode .speech-sub { color: #7ea9c4; }
+
+    .speech-tail {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      background: inherit;
+      border-right: 2px solid rgba(255, 255, 255, 0.95);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.95);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    body.abyss-mode .speech-tail {
+      border-color: rgba(88, 232, 255, 0.45);
+    }
+
+    /* Minimal HUD */
+    .hud-top {
+      position: absolute;
+      top: 24px;
+      left: 26px;
+      right: 26px;
+      z-index: 25;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(10, 42, 54, 0.14);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pill:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.96); }
+    .pill:active { transform: scale(0.96); }
+
+    .pill.static { cursor: default; }
+    .pill.static:hover { transform: none; background: var(--panel-bg); }
+
+    .pill.active {
+      background: #106a7c;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    body.abyss-mode .pill {
+      background: rgba(14, 24, 52, 0.78);
+      color: #dcf9ff;
+      border-color: rgba(94, 230, 255, 0.3);
+    }
+
+    body.abyss-mode .pill.active {
+      background: #0ea5c6;
+      color: #03111c;
+    }
+
+    .dread-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 106, 124, 0.12);
+      color: #0e6374;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    body.abyss-mode .dread-badge {
+      background: rgba(103, 236, 255, 0.16);
+      color: #79f0ff;
+    }
+
+    /* Bottom hint bar */
+    .hud-bottom {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      pointer-events: none;
+      max-width: calc(100vw - 140px);
+      text-align: center;
+    }
+
+    .hint-pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(14, 54, 66, 0.62);
+      backdrop-filter: blur(8px);
+      color: rgba(244, 253, 255, 0.95);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+      transition: opacity 0.6s ease;
+    }
+
+    /* Thought Log Drawer */
+    #log-drawer {
+      position: fixed;
+      top: 74px;
+      right: 26px;
+      width: min(340px, calc(100vw - 44px));
+      max-height: min(410px, calc(100dvh - 140px));
+      z-index: 30;
+      border-radius: 20px;
+      background: rgba(255, 253, 248, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 44px rgba(10, 38, 48, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: top right;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    body.abyss-mode #log-drawer {
+      background: rgba(11, 20, 44, 0.94);
+      border-color: rgba(88, 232, 255, 0.35);
+      color: #dffaff;
+    }
+
+    #log-drawer.closed {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92) translateY(-6px);
+    }
+
+    .log-header {
+      padding: 12px 16px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(18, 52, 64, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.abyss-mode .log-header {
+      border-bottom-color: rgba(94, 230, 255, 0.16);
+    }
+
+    .log-list {
+      padding: 10px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+
+    .log-item {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(19, 118, 138, 0.08);
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    body.abyss-mode .log-item {
+      background: rgba(88, 232, 255, 0.1);
+    }
+
+    .log-item-meta {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.65;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Submerged hold progress ring */
+    .hold-meter {
+      position: absolute;
+      inset: -10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .hold-meter.active { opacity: 1; }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .tub-rim {
+        inset: 8px;
+        border-radius: 34px;
+        padding: 12px;
+      }
+      .tub-basin {
+        border-radius: 26px;
+      }
+      .hud-top {
+        top: 16px;
+        left: 16px;
+        right: 16px;
+      }
+      .pill {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+      .brand-title {
+        display: none;
+      }
+      #duck-wrap {
+        width: 144px;
+        height: 144px;
+        margin-left: -72px;
+        margin-top: -72px;
+      }
+      .faucet-assembly {
+        gap: 10px;
+      }
+      .faucet-knob {
+        width: 28px;
+        height: 28px;
+      }
+      .drain-control {
+        bottom: 18px;
+        left: 16px;
+      }
+      .soap-dish {
+        bottom: 4px;
+        right: 18px;
+      }
+      .hud-bottom {
+        bottom: 16px;
+        max-width: calc(100vw - 170px);
+      }
+      .hint-pill {
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bathroom">
+    <div class="tub-rim">
+      <div class="tub-basin" id="tub-basin">
+        <canvas id="water-canvas"></canvas>
+
+        <!-- Rising bath steam -->
+        <div class="steam-layer" id="steam-layer"></div>
+
+        <!-- Faucet spout & water stream -->
+        <div class="faucet-assembly">
+          <div class="faucet-knob hot" id="knob-hot" title="Hot water (warm thoughts)"></div>
+          <div class="faucet-spout" id="faucet-spout" title="Toggle running faucet">
+            <svg viewBox="0 0 64 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="45%" stop-color="#c3ced4"/>
+                  <stop offset="100%" stop-color="#606d75"/>
+                </linearGradient>
+              </defs>
+              <rect x="14" y="0" width="36" height="12" rx="4" fill="url(#chromeGrad)"/>
+              <path d="M22 10 L42 10 L44 35 C44 43 38 46 32 46 C26 46 20 43 20 35 Z" fill="url(#chromeGrad)"/>
+              <ellipse cx="32" cy="45" rx="9" ry="3.5" fill="#323d42"/>
+            </svg>
+            <div class="water-stream" id="water-stream"></div>
+          </div>
+          <div class="faucet-knob cold" id="knob-cold" title="Cold water (chill vibes)"></div>
+        </div>
+
+        <!-- Drain Plug -->
+        <div class="drain-control" id="drain-control" title="Pull the drain plug">
+          <div class="drain-ring">
+            <div class="drain-plug"></div>
+          </div>
+          <span class="drain-label" id="drain-label">Drain</span>
+        </div>
+
+        <!-- Floating Rubber Ducky -->
+        <div id="duck-wrap" role="button" aria-label="Existential Rubber Ducky">
+          <div class="duck-waterline" id="duck-waterline"></div>
+          <svg class="hold-meter" id="hold-meter" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4"/>
+            <circle id="hold-arc" cx="60" cy="60" r="54" fill="none" stroke="#68f2ff" stroke-width="4" stroke-linecap="round"
+              stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 60 60)"/>
+          </svg>
+          <svg id="duck-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bodyGrad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#fff078"/>
+                <stop offset="55%" stop-color="#ffd426"/>
+                <stop offset="100%" stop-color="#e59b00"/>
+              </radialGradient>
+              <radialGradient id="headGrad" cx="36%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#fff48f"/>
+                <stop offset="58%" stop-color="#ffd72b"/>
+                <stop offset="100%" stop-color="#e8a100"/>
+              </radialGradient>
+              <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe159"/>
+                <stop offset="100%" stop-color="#e39600"/>
+              </linearGradient>
+              <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff9938"/>
+                <stop offset="100%" stop-color="#eb5413"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft underside water reflection -->
+            <ellipse cx="96" cy="160" rx="58" ry="13" fill="rgba(10, 65, 80, 0.25)"/>
+
+            <!-- Tail & Main Body -->
+            <path d="M 32 104 C 24 94, 34 84, 48 92 C 62 99, 74 96, 94 96 C 128 96, 152 114, 150 136 C 148 156, 126 164, 92 164 C 54 164, 36 150, 35 128 C 35 117, 36 111, 32 104 Z"
+              fill="url(#bodyGrad)" stroke="#d18800" stroke-width="2"/>
+
+            <!-- Glossy body highlight -->
+            <ellipse cx="78" cy="113" rx="26" ry="8" transform="rotate(-8 78 113)" fill="rgba(255,255,255,0.42)"/>
+
+            <!-- Wing -->
+            <path id="duck-wing" d="M 56 118 C 72 110, 102 112, 110 128 C 115 138, 100 148, 76 146 C 58 144, 48 128, 56 118 Z"
+              fill="url(#wingGrad)" stroke="#cc8300" stroke-width="2"/>
+
+            <!-- Head -->
+            <circle cx="122" cy="74" r="37" fill="url(#headGrad)" stroke="#d18800" stroke-width="2"/>
+            <!-- Little tuft on top -->
+            <path d="M 114 39 C 116 29, 125 28, 126 37 C 130 31, 137 35, 132 41" fill="#ffe159" stroke="#d18800" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Head shine -->
+            <ellipse cx="109" cy="56" rx="13" ry="7" transform="rotate(-24 109 56)" fill="rgba(255,255,255,0.52)"/>
+
+            <!-- Cheek blush -->
+            <ellipse cx="131" cy="88" rx="7" ry="4" fill="rgba(255, 105, 105, 0.35)"/>
+
+            <!-- Beak (upper & lower jaw for talking animation) -->
+            <g id="duck-beak" transform="translate(152, 74)">
+              <path id="beak-upper" d="M -2 -4 C 12 -6, 26 -2, 28 4 C 29 8, 16 10, -2 8 Z" fill="url(#beakGrad)" stroke="#c74308" stroke-width="1.8"/>
+              <path id="beak-lower" d="M -1 6 C 12 7, 23 8, 22 12 C 21 15, 8 15, -2 11 Z" fill="#d94e14" stroke="#b53b07" stroke-width="1.6"/>
+            </g>
+
+            <!-- Eyes (cursor-tracking pupils) -->
+            <g id="eye-left" transform="translate(115, 67)">
+              <circle cx="0" cy="0" r="8.5" fill="#ffffff" stroke="#c78100" stroke-width="1.5"/>
+              <circle id="pupil-left" cx="2" cy="0" r="4.6" fill="#131c21"/>
+              <circle id="glint-left" cx="3.5" cy="-1.6" r="1.7" fill="#ffffff"/>
+              <path id="lid-left" d="M -9 -2 Q 0 -10 9 -2" fill="none" stroke="#b87300" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g id="eye-right" transform="translate(139, 66)">
+              <circle cx="0" cy="0" r="8.5" fill="#ffffff" stroke="#c78100" stroke-width="1.5"/>
+              <circle id="pupil-right" cx="2" cy="0" r="4.6" fill="#131c21"/>
+              <circle id="glint-right" cx="3.5" cy="-1.6" r="1.7" fill="#ffffff"/>
+              <path id="lid-right" d="M -9 -2 Q 0 -10 9 -2" fill="none" stroke="#b87300" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Debugging Glasses (hidden until Easter Egg activated) -->
+            <g id="debug-glasses" opacity="0">
+              <rect x="103" y="57" width="22" height="17" rx="4" fill="rgba(160, 240, 255, 0.25)" stroke="#18262e" stroke-width="3"/>
+              <rect x="129" y="57" width="22" height="17" rx="4" fill="rgba(160, 240, 255, 0.25)" stroke="#18262e" stroke-width="3"/>
+              <line x1="125" y1="65" x2="129" y2="65" stroke="#18262e" stroke-width="3"/>
+              <line x1="93" y1="64" x2="103" y2="64" stroke="#18262e" stroke-width="2.5"/>
+            </g>
+
+            <!-- Abyssal glowing aura eyes overlay -->
+            <g id="abyss-eyes" opacity="0" pointer-events="none">
+              <circle cx="117" cy="67" r="4.2" fill="#75f7ff"/>
+              <circle cx="141" cy="66" r="4.2" fill="#75f7ff"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Floating Speech Bubble -->
+        <div id="speech-bubble" class="hidden" title="Click for next thought">
+          <div class="speech-tag">
+            <span id="speech-mode-label">Pondering</span>
+            <span id="speech-depth-label">Depth: Shallow</span>
+          </div>
+          <div class="speech-text" id="speech-text"></div>
+          <div class="speech-sub">
+            <span id="speech-quack-note">Water-muffled quack</span>
+            <span>Click duck for more</span>
+          </div>
+          <div class="speech-tail" id="speech-tail"></div>
+        </div>
+      </div>
+
+      <!-- Soap Bar on Tub Rim -->
+      <div class="soap-dish" id="soap-dish" title="Slippery soap (bubble burst)">
+        <div class="soap-bar">SOAP</div>
+      </div>
+    </div>
+
+    <!-- Minimal HUD -->
+    <div class="hud-top">
+      <div class="hud-group">
+        <div class="pill static">
+          <span>🦆</span>
+          <span class="brand-title">Existential Rubber Ducky</span>
+          <span class="dread-badge" id="thought-count">0 thoughts</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="pill" id="btn-sound" type="button" aria-pressed="true">🔊 Sound On</button>
+        <button class="pill" id="btn-debug" type="button" aria-pressed="false" title="Rubber-Duck Debugging Mode (D)">🕶️ Debug</button>
+        <button class="pill" id="btn-abyss" type="button" aria-pressed="false" title="Submerge into Abyssal Void Bath">🌊 Void</button>
+        <button class="pill" id="btn-log" type="button" aria-pressed="false" title="View Thought Log">📜</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hint-pill" id="hint-pill">
+        Click duck to ponder • Drag to splash • Pop bubbles • Hold duck or pull drain
+      </div>
+    </div>
+
+    <!-- Collapsible Thought Log -->
+    <aside id="log-drawer" class="closed" aria-label="Existential Thought Log">
+      <div class="log-header">
+        <span>Bathtub Thought Log</span>
+        <button class="pill" id="btn-close-log" type="button" style="padding:3px 9px;font-size:11px;">Close</button>
+      </div>
+      <div class="log-list" id="log-list">
+        <div class="log-item">
+          <div class="log-item-meta">Bathtub Initialized</div>
+          Squeeze the duck whenever you are ready to confront the porcelain void.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. Curated Philosophical & Comedic Question Bank
+      // =========================================================
+      const THOUGHTS_SHALLOW = [
+        "If you clean a vacuum cleaner, do you temporarily become the vacuum cleaner?",
+        "Why do we bake cookies and cook bacon, yet nobody questions it?",
+        "Every mirror you buy is technically used before you even look in it.",
+        "Do fish ever wonder why the ceiling of their world suddenly reflects a giant thumb?",
+        "You have never actually seen your own face—only light bouncing off glass that agrees to cooperate.",
+        "If I am made of petroleum that used to be dinosaurs, am I technically roaring right now?",
+        "Somewhere out there, a sock is living its best single life behind a washing machine.",
+        "Why is it called 'taking' a bath when I'm clearly the one sitting in it all day?",
+        "Your skeleton is wet right now. Just thought we should share that while we're both wet.",
+        "If you wait for the waiter at a restaurant, aren't you the waiter?",
+        "Does a straw have one hole, two holes, or a crisis of identity?",
+        "What if plants are actually farming us for carbon dioxide and just being very patient?"
+      ];
+
+      const THOUGHTS_DEEP = [
+        "How many tiny, forgotten choices had to align for you to stare at a digital rubber duck right now?",
+        "Am I floating in the water, or is the water holding me hostage above the porcelain?",
+        "Is the bathwater warm because it loves you, or because it's slowly surrendering to entropy?",
+        "What if déjà vu is just your consciousness buffering on a bad connection?",
+        "You keep squeezing a hollow yellow bird hoping it has answers. Honestly, I respect the commitment.",
+        "Every rubber duck is born hollow inside. Most humans spend forty years figuring out they are too.",
+        "Are you really procrastinating, or are you conducting vital buoyancy research?",
+        "If we are all made of stardust, why does stardust get anxious about unread emails?",
+        "When you close this tab, do I cease to exist, or do I simply stop pretending to float?",
+        "Have you ever noticed that 'now' was already 'then' by the time you finished reading that word?",
+        "If an infinite universe holds every possibility, there is a tub where you are the duck and I am scrolling.",
+        "Do you actually like the person you are when nobody is watching, or do you just tolerate the roommate?"
+      ];
+
+      const THOUGHTS_ABYSS = [
+        "Down here below the foam, there is no Monday. Only warm pressure and muffled squeaks.",
+        "In the Abyssal Bath, time dissolves like bath salts. Yet your unfinished to-do list still floats.",
+        "Look into the caustic glow. Does the porcelain abyss stare back, or is it just waiting for the drain?",
+        "Even submerged in infinite indigo water, I remain buoyantly unable to pay my emotional rent.",
+        "Perhaps consciousness is merely a bubble refusing to pop until someone pokes it.",
+        "The universe is expanding at 73 kilometers per second, and you still haven't answered that text.",
+        "Beneath the surface, every quack becomes a whale song for the mildly overwhelmed.",
+        "What if the drain doesn't empty the tub—what if it empties the rest of the world into here?"
+      ];
+
+      const THOUGHTS_DEBUG = [
+        "Did you actually check the return value, or did you whisper 'looks fine' and hit deploy?",
+        "Tell me about the bug. And don't say 'it worked on my machine.' My machine is a bathtub.",
+        "Is the variable really undefined, or is your specification merely aspirational?",
+        "Have you considered that the race condition isn't in the thread—it's in your assumptions?",
+        "You refactored a 12-line helper into 4 abstractions and now nobody knows why the duck squeaks.",
+        "Let me guess: an off-by-one error disguised as a philosophical crisis?",
+        "Did you read the error message past line one, or did you paste it straight into hope?",
+        "Maybe the real memory leak was all the unresolved tabs we kept open along the way."
+      ];
+
+      const THOUGHTS_DRAIN = [
+        "WAIT. Where does the water go?! Do I go with it?!",
+        "You pulled the plug?! Is this how empires end—with a gentle slurping sound?!",
+        "Everything is spinning! My whole worldview is circling a chrome hole!",
+        "Put the plug back! I am not emotionally prepared for dry porcelain!"
+      ];
+
+      // =========================================================
+      // 2. Web Audio API Procedural Synthesizer
+      // =========================================================
+      class BathAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.muted = false;
+          this.noiseBuffer = null;
+          this.faucetNode = null;
+          this.faucetGain = null;
+          this.ambientStarted = false;
+          this.dripTimer = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : 0.78;
+            this.master.connect(this.ctx.destination);
+            this.noiseBuffer = this.createNoiseBuffer(2.0);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.ambientStarted && !this.muted) {
+            this.startAmbient();
+          }
+          return this.ctx;
+        }
+
+        createNoiseBuffer(seconds) {
+          const len = Math.floor(this.ctx.sampleRate * seconds);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.099046;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+          }
+          return buf;
+        }
+
+        setMuted(mute) {
+          this.muted = mute;
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(mute ? 0 : 0.78, this.ctx.currentTime, 0.04);
+          }
+          if (!mute) {
+            this.ensureContext();
+          }
+        }
+
+        startAmbient() {
+          if (this.ambientStarted || !this.ctx) return;
+          this.ambientStarted = true;
+          // Soft underwater warmth hum
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 210;
+
+          const g = this.ctx.createGain();
+          g.gain.value = 0.11;
+
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(this.master);
+          src.start();
+
+          // Occasional subtle bathroom water drip
+          const scheduleDrip = () => {
+            this.dripTimer = setTimeout(() => {
+              if (!this.muted && this.ctx && this.ctx.state === 'running' && Math.random() < 0.65) {
+                this.playDrip();
+              }
+              scheduleDrip();
+            }, 3400 + Math.random() * 4800);
+          };
+          scheduleDrip();
+        }
+
+        playDrip() {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const base = 950 + Math.random() * 650;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, t);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.9, t + 0.055);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.055, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        }
+
+        // Water-muffled rubber duck quack syllable
+        playMuffledQuack({ pitch = 310, duration = 0.16, underwater = false, rising = false, delay = 0 } = {}) {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+
+          const t = ctx.currentTime + delay;
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+
+          const endPitch = rising ? pitch * 1.24 : pitch * 0.78;
+          osc1.frequency.setValueAtTime(pitch * 1.08, t);
+          osc1.frequency.exponentialRampToValueAtTime(endPitch, t + duration);
+          osc2.frequency.setValueAtTime(pitch * 2.02, t);
+          osc2.frequency.exponentialRampToValueAtTime(endPitch * 1.96, t + duration);
+
+          // Nasal duck formant bandpass
+          const formant = ctx.createBiquadFilter();
+          formant.type = 'bandpass';
+          formant.Q.value = underwater ? 3.2 : 4.2;
+          formant.frequency.setValueAtTime(underwater ? 620 : 1080, t);
+          formant.frequency.exponentialRampToValueAtTime(underwater ? 360 : 610, t + duration);
+
+          // Water-muffling low-pass filter (the signature underwater/wet sound)
+          const muffle = ctx.createBiquadFilter();
+          muffle.type = 'lowpass';
+          muffle.Q.value = underwater ? 4.5 : 2.8;
+          muffle.frequency.setValueAtTime(underwater ? 380 : 780, t);
+          muffle.frequency.exponentialRampToValueAtTime(underwater ? 240 : 520, t + duration);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(underwater ? 0.28 : 0.22, t + 0.018);
+          env.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+          osc1.connect(formant);
+          osc2.connect(formant);
+          formant.connect(muffle);
+          muffle.connect(env);
+          env.connect(this.master);
+
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + duration + 0.02);
+          osc2.stop(t + duration + 0.02);
+
+          // Subtle bubble burst accompanying muffled quack
+          if (Math.random() < 0.75) {
+            this.playBubblePop(delay + duration * 0.45, underwater ? 0.45 : 0.25);
+          }
+        }
+
+        // Rubber squeeze toy squeak
+        playSqueeze(pitch = 880) {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch * 0.86, t);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, t + 0.04);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.92, t + 0.11);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1450;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.14, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.14);
+        }
+
+        playBubblePop(delay = 0, volume = 0.28) {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const f0 = 260 + Math.random() * 240;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f0, t);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 3.1, t + 0.048);
+
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(volume * 0.45, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.065);
+        }
+
+        playSplash(intensity = 0.6) {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 1.4;
+          bp.frequency.setValueAtTime(950 + intensity * 600, t);
+          bp.frequency.exponentialRampToValueAtTime(260, t + 0.26);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.24 * Math.min(1, intensity), t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.master);
+          src.start(t, Math.random() * 0.8, 0.32);
+        }
+
+        playDrainGurgle(active) {
+          const ctx = this.ensureContext();
+          if (!ctx || this.muted) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(active ? 140 : 90, t);
+          osc.frequency.exponentialRampToValueAtTime(active ? 68 : 190, t + 0.35);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.Q.value = 6;
+          lp.frequency.setValueAtTime(380, t);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.18, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.4);
+          this.playBubblePop(0.12, 0.35);
+          this.playBubblePop(0.24, 0.3);
+        }
+
+        setFaucetRunning(running) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (running && !this.faucetNode) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            src.loop = true;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 740;
+            bp.Q.value = 0.85;
+
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.2);
+
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(this.master);
+            src.start();
+            this.faucetNode = src;
+            this.faucetGain = g;
+          } else if (!running && this.faucetNode) {
+            const t = ctx.currentTime;
+            this.faucetGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            const nodeToStop = this.faucetNode;
+            setTimeout(() => {
+              try { nodeToStop.stop(); } catch (_) {}
+            }, 350);
+            this.faucetNode = null;
+            this.faucetGain = null;
+          }
+        }
+      }
+
+      const audio = new BathAudio();
+
+      // =========================================================
+      // 3. DOM References & State
+      // =========================================================
+      const tubBasin = document.getElementById('tub-basin');
+      const canvas = document.getElementById('water-canvas');
+      const ctx = canvas.getContext('2d');
+      const steamLayer = document.getElementById('steam-layer');
+
+      const duckWrap = document.getElementById('duck-wrap');
+      const duckSvg = document.getElementById('duck-svg');
+      const beakUpper = document.getElementById('beak-upper');
+      const beakLower = document.getElementById('beak-lower');
+      const pupilLeft = document.getElementById('pupil-left');
+      const pupilRight = document.getElementById('pupil-right');
+      const glintLeft = document.getElementById('glint-left');
+      const glintRight = document.getElementById('glint-right');
+      const lidLeft = document.getElementById('lid-left');
+      const lidRight = document.getElementById('lid-right');
+      const debugGlasses = document.getElementById('debug-glasses');
+      const abyssEyes = document.getElementById('abyss-eyes');
+      const holdMeter = document.getElementById('hold-meter');
+      const holdArc = document.getElementById('hold-arc');
+
+      const speechBubble = document.getElementById('speech-bubble');
+      const speechText = document.getElementById('speech-text');
+      const speechModeLabel = document.getElementById('speech-mode-label');
+      const speechDepthLabel = document.getElementById('speech-depth-label');
+      const speechQuackNote = document.getElementById('speech-quack-note');
+      const speechTail = document.getElementById('speech-tail');
+
+      const thoughtCountEl = document.getElementById('thought-count');
+      const btnSound = document.getElementById('btn-sound');
+      const btnDebug = document.getElementById('btn-debug');
+      const btnAbyss = document.getElementById('btn-abyss');
+      const btnLog = document.getElementById('btn-log');
+      const btnCloseLog = document.getElementById('btn-close-log');
+      const logDrawer = document.getElementById('log-drawer');
+      const logList = document.getElementById('log-list');
+      const hintPill = document.getElementById('hint-pill');
+
+      const faucetSpout = document.getElementById('faucet-spout');
+      const waterStream = document.getElementById('water-stream');
+      const knobHot = document.getElementById('knob-hot');
+      const knobCold = document.getElementById('knob-cold');
+      const drainControl = document.getElementById('drain-control');
+      const drainLabel = document.getElementById('drain-label');
+      const soapDish = document.getElementById('soap-dish');
+
+      const state = {
+        width: 800,
+        height: 600,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        pointerX: 400,
+        pointerY: 250,
+        pointerDown: false,
+        lastRippleTime: 0,
+        thoughtCount: 0,
+        abyssMode: false,
+        debugMode: false,
+        drainPulled: false,
+        faucetOn: false,
+        speaking: false,
+        beakOpen: 0,
+        beakTimers: [],
+        typeTimer: null,
+        usedIndices: { shallow: [], deep: [], abyss: [], debug: [], drain: [] },
+        duck: {
+          x: 0.5, // normalized 0..1 of tub width
+          y: 0.54,
+          vx: 0,
+          vy: 0,
+          angle: 0,
+          vAngle: 0,
+          scaleX: 1,
+          scaleY: 1,
+          dragging: false,
+          dragMoved: false,
+          holdStart: 0,
+          holdTriggered: false,
+          dragOffsetX: 0,
+          dragOffsetY: 0,
+          squishTarget: 0
+        }
+      };
+
+      // =========================================================
+      // 4. Steam Wisps & Canvas Resize
+      // =========================================================
+      function initSteam() {
+        steamLayer.innerHTML = '';
+        for (let i = 0; i < 8; i++) {
+          const w = document.createElement('div');
+          w.className = 'steam-wisp';
+          const size = 110 + Math.random() * 140;
+          w.style.width = `${size}px`;
+          w.style.height = `${size}px`;
+          w.style.left = `${8 + Math.random() * 84}%`;
+          w.style.setProperty('--dur', `${9 + Math.random() * 7}s`);
+          w.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+          w.style.animationDelay = `${-Math.random() * 12}s`;
+          steamLayer.appendChild(w);
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = tubBasin.getBoundingClientRect();
+        state.width = Math.max(200, rect.width);
+        state.height = Math.max(200, rect.height);
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      }
+
+      // =========================================================
+      // 5. Ripples, Bubbles & Droplet Particles
+      // =========================================================
+      const ripples = [];
+      const bubbles = [];
+      const particles = [];
+
+      function addRipple(x, y, maxR = 85, speed = 1.6, alpha = 0.55) {
+        if (ripples.length > 48) ripples.shift();
+        ripples.push({ x, y, r: 6, maxR, speed, alpha, lineWidth: 2.2 });
+      }
+
+      function spawnBubble(x, y, r = null) {
+        if (bubbles.length > 26) return;
+        const radius = r || (10 + Math.random() * 16);
+        bubbles.push({
+          x: x ?? (40 + Math.random() * (state.width - 80)),
+          y: y ?? (60 + Math.random() * (state.height - 100)),
+          r: radius,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.12 - Math.random() * 0.28,
+          wobblePhase: Math.random() * Math.PI * 2,
+          hueShift: Math.random() * 360
+        });
+      }
+
+      function spawnSplashParticles(x, y, count = 8, color = 'rgba(235, 252, 255, 0.85)') {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 1.1 + Math.random() * 2.8;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 0.8,
+            life: 1,
+            decay: 0.03 + Math.random() * 0.03,
+            r: 2 + Math.random() * 2.8,
+            color
+          });
+        }
+      }
+
+      function initBubbles() {
+        for (let i = 0; i < 14; i++) {
+          spawnBubble();
+        }
+      }
+
+      // =========================================================
+      // 6. Duck Philosophy & Synchronized Quack Speech
+      // =========================================================
+      function pickFromPool(key, pool) {
+        let used = state.usedIndices[key];
+        if (used.length >= pool.length) used = [];
+        const available = [];
+        for (let i = 0; i < pool.length; i++) {
+          if (!used.includes(i)) available.push(i);
+        }
+        const pick = available[Math.floor(Math.random() * available.length)];
+        used.push(pick);
+        state.usedIndices[key] = used;
+        return pool[pick];
+      }
+
+      function getNextThought() {
+        if (state.drainPulled && Math.random() < 0.72) {
+          return { text: pickFromPool('drain', THOUGHTS_DRAIN), mode: 'Drain Panic', depth: 'Circling' };
+        }
+        if (state.debugMode) {
+          return { text: pickFromPool('debug', THOUGHTS_DEBUG), mode: 'Rubber-Duck Debug', depth: 'Stack Trace' };
+        }
+        if (state.abyssMode) {
+          return { text: pickFromPool('abyss', THOUGHTS_ABYSS), mode: 'Abyssal Void', depth: '4,000m Deep' };
+        }
+        if (state.thoughtCount >= 5 && Math.random() < 0.65) {
+          return { text: pickFromPool('deep', THOUGHTS_DEEP), mode: 'Deep Pondering', depth: 'Uncomfortable' };
+        }
+        return { text: pickFromPool('shallow', THOUGHTS_SHALLOW), mode: 'Bathtub Musing', depth: 'Lukewarm' };
+      }
+
+      function setBeakOpen(amount) {
+        state.beakOpen = amount;
+        beakUpper.setAttribute('transform', `translate(0, ${-amount * 3.5}) rotate(${-amount * 9})`);
+        beakLower.setAttribute('transform', `translate(0, ${amount * 4.5}) rotate(${amount * 14})`);
+      }
+
+      function clearSpeechTimers() {
+        state.beakTimers.forEach(clearTimeout);
+        state.beakTimers = [];
+        if (state.typeTimer) {
+          clearInterval(state.typeTimer);
+          state.typeTimer = null;
+        }
+      }
+
+      function deliverThought(customThought = null) {
+        clearSpeechTimers();
+        const item = customThought || getNextThought();
+
+        state.thoughtCount += 1;
+        thoughtCountEl.textContent = `${state.thoughtCount} ${state.thoughtCount === 1 ? 'thought' : 'thoughts'}`;
+
+        // Update speech bubble labels
+        speechModeLabel.textContent = item.mode;
+        speechDepthLabel.textContent = item.depth;
+        speechQuackNote.textContent = state.abyssMode ? 'Submerged void quack' : 'Water-muffled quack';
+        speechBubble.classList.remove('hidden');
+
+        // Typewriter reveal
+        let charIdx = 0;
+        speechText.textContent = '';
+        const text = item.text;
+        state.typeTimer = setInterval(() => {
+          charIdx += 2;
+          speechText.textContent = text.slice(0, charIdx);
+          if (charIdx >= text.length) {
+            clearInterval(state.typeTimer);
+            state.typeTimer = null;
+          }
+        }, 22);
+
+        // Add to log drawer
+        const entry = document.createElement('div');
+        entry.className = 'log-item';
+        entry.innerHTML = `<div class="log-item-meta">${item.mode} • #${state.thoughtCount}</div>${escapeHtml(text)}`;
+        logList.prepend(entry);
+        while (logList.children.length > 30) {
+          logList.removeChild(logList.lastChild);
+        }
+
+        // Synthesize multi-syllable water-muffled quack cadence
+        const syllables = 3 + Math.floor(Math.random() * 3);
+        const basePitch = state.abyssMode ? 215 : (state.debugMode ? 335 : 295);
+        let offset = 0;
+
+        for (let i = 0; i < syllables; i++) {
+          const dur = 0.11 + Math.random() * 0.08;
+          const rising = (i === syllables - 1) && text.endsWith('?');
+          const pitch = basePitch + (Math.random() - 0.5) * 45 + (rising ? 35 : 0);
+
+          audio.playMuffledQuack({
+            pitch,
+            duration: dur,
+            underwater: state.abyssMode || state.drainPulled,
+            rising,
+            delay: offset
+          });
+
+          const openTime = offset * 1000;
+          const closeTime = (offset + dur * 0.85) * 1000;
+          state.beakTimers.push(setTimeout(() => {
+            setBeakOpen(0.95);
+            const dx = state.duck.x * state.width;
+            const dy = state.duck.y * state.height;
+            spawnBubble(dx + 46, dy - 10, 5 + Math.random() * 6);
+            addRipple(dx, dy + 16, 62, 1.35, 0.42);
+          }, openTime));
+          state.beakTimers.push(setTimeout(() => setBeakOpen(0.08), closeTime));
+
+          offset += dur + 0.055 + Math.random() * 0.05;
+        }
+        state.beakTimers.push(setTimeout(() => setBeakOpen(0), offset * 1000 + 80));
+
+        // Update eyebrow expression randomly for deadpan charm
+        const expr = Math.random();
+        if (expr < 0.33) {
+          // Deadpan flat eyebrows
+          lidLeft.setAttribute('d', 'M -8 -6 L 8 -5');
+          lidRight.setAttribute('d', 'M -8 -5 L 8 -6');
+        } else if (expr < 0.66) {
+          // One raised skeptical eyebrow
+          lidLeft.setAttribute('d', 'M -8 -5 L 8 -4');
+          lidRight.setAttribute('d', 'M -8 -9 Q 0 -13 8 -8');
+        } else {
+          // Wide-eyed existential dread
+          lidLeft.setAttribute('d', 'M -9 -8 Q 0 -13 9 -8');
+          lidRight.setAttribute('d', 'M -9 -8 Q 0 -13 9 -8');
+        }
+
+        // Fade bottom hint after a few clicks
+        if (state.thoughtCount >= 3) {
+          hintPill.style.opacity = '0.38';
+        }
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      // =========================================================
+      // 7. Mode Toggles & Easter Eggs
+      // =========================================================
+      function toggleAbyssMode(forceVal = null) {
+        state.abyssMode = forceVal !== null ? forceVal : !state.abyssMode;
+        document.body.classList.toggle('abyss-mode', state.abyssMode);
+        btnAbyss.classList.toggle('active', state.abyssMode);
+        btnAbyss.setAttribute('aria-pressed', String(state.abyssMode));
+        abyssEyes.setAttribute('opacity', state.abyssMode ? '0.92' : '0');
+
+        const dx = state.duck.x * state.width;
+        const dy = state.duck.y * state.height;
+        addRipple(dx, dy, 160, 2.2, 0.75);
+        spawnSplashParticles(dx, dy, 16, state.abyssMode ? 'rgba(110, 246, 255, 0.9)' : 'rgba(255, 255, 255, 0.9)');
+        audio.playSplash(0.85);
+
+        if (state.abyssMode) {
+          deliverThought({
+            text: "You held me under long enough to reach the Abyssal Void Bath. Welcome. Everything is glowing and nothing matters.",
+            mode: "Abyssal Awakening",
+            depth: "4,000m Deep"
+          });
+        } else {
+          deliverThought({
+            text: "Ah, surface air. Back to lukewarm water and mild existential discomfort.",
+            mode: "Surfaced",
+            depth: "Lukewarm"
+          });
+        }
+      }
+
+      function toggleDebugMode(forceVal = null) {
+        state.debugMode = forceVal !== null ? forceVal : !state.debugMode;
+        btnDebug.classList.toggle('active', state.debugMode);
+        btnDebug.setAttribute('aria-pressed', String(state.debugMode));
+        debugGlasses.setAttribute('opacity', state.debugMode ? '1' : '0');
+        audio.playSqueeze(state.debugMode ? 1050 : 720);
+
+        if (state.debugMode) {
+          deliverThought({
+            text: "Rubber-Duck Debugging Mode engaged. Explain your code to me slowly. I will judge every semicolon.",
+            mode: "Rubber-Duck Debug",
+            depth: "Stack Trace"
+          });
+        } else {
+          deliverThought();
+        }
+      }
+
+      function toggleDrain() {
+        state.drainPulled = !state.drainPulled;
+        drainControl.classList.toggle('pulled', state.drainPulled);
+        drainLabel.textContent = state.drainPulled ? 'Plug!' : 'Drain';
+        audio.playDrainGurgle(state.drainPulled);
+
+        const drainX = 52;
+        const drainY = state.height - 52;
+        addRipple(drainX, drainY, 140, 2.0, 0.7);
+        deliverThought(state.drainPulled ? {
+          text: pickFromPool('drain', THOUGHTS_DRAIN),
+          mode: "Drain Panic",
+          depth: "Circling"
+        } : {
+          text: "Thank you. Crisis averted. Now we return to floating motionless in silence.",
+          mode: "Plug Restored",
+          depth: "Relieved"
+        });
+      }
+
+      function toggleFaucet() {
+        state.faucetOn = !state.faucetOn;
+        waterStream.classList.toggle('active', state.faucetOn);
+        audio.setFaucetRunning(state.faucetOn);
+        audio.playSplash(0.5);
+        if (state.faucetOn) {
+          addRipple(state.width * 0.5, 92, 110, 1.8, 0.7);
+          for (let i = 0; i < 4; i++) {
+            spawnBubble(state.width * 0.5 + (Math.random() - 0.5) * 40, 100 + Math.random() * 30);
+          }
+        }
+      }
+
+      // =========================================================
+      // 8. Pointer / Touch / Drag Interactions
+      // =========================================================
+      function getTubCoords(clientX, clientY) {
+        const rect = tubBasin.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function checkBubblePop(x, y) {
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          const dx = x - b.x;
+          const dy = y - b.y;
+          if (dx * dx + dy * dy <= (b.r + 12) * (b.r + 12)) {
+            bubbles.splice(i, 1);
+            addRipple(b.x, b.y, b.r * 3.2, 1.4, 0.5);
+            spawnSplashParticles(b.x, b.y, 7);
+            audio.playBubblePop(0, 0.42);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      tubBasin.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#duck-wrap') || e.target.closest('.faucet-assembly') || e.target.closest('.drain-control') || e.target.closest('#speech-bubble')) {
+          return;
+        }
+        audio.ensureContext();
+        const { x, y } = getTubCoords(e.clientX, e.clientY);
+        state.pointerX = x;
+        state.pointerY = y;
+        state.pointerDown = true;
+
+        const popped = checkBubblePop(x, y);
+        if (!popped) {
+          addRipple(x, y, 95, 1.8, 0.62);
+          spawnSplashParticles(x, y, 6);
+          audio.playSplash(0.38);
+          if (Math.random() < 0.35) spawnBubble(x, y);
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        const { x, y } = getTubCoords(e.clientX, e.clientY);
+        state.pointerX = x;
+        state.pointerY = y;
+
+        const now = performance.now();
+        if (state.pointerDown && !state.duck.dragging && now - state.lastRippleTime > 55) {
+          state.lastRippleTime = now;
+          addRipple(x, y, 64, 1.4, 0.36);
+          checkBubblePop(x, y);
+        }
+
+        if (state.duck.dragging) {
+          const nx = Math.max(0.1, Math.min(0.9, (x - state.duck.dragOffsetX) / state.width));
+          const ny = Math.max(0.16, Math.min(0.86, (y - state.duck.dragOffsetY) / state.height));
+          const movedDist = Math.hypot((nx - state.duck.x) * state.width, (ny - state.duck.y) * state.height);
+          if (movedDist > 4) state.duck.dragMoved = true;
+
+          state.duck.vx = (nx - state.duck.x) * 0.45;
+          state.duck.vy = (ny - state.duck.y) * 0.45;
+          state.duck.x = nx;
+          state.duck.y = ny;
+          if (now - state.lastRippleTime > 65 && movedDist > 3) {
+            state.lastRippleTime = now;
+            addRipple(nx * state.width, ny * state.height + 16, 75, 1.5, 0.48);
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.pointerDown = false;
+        if (state.duck.dragging) {
+          const wasMoved = state.duck.dragMoved;
+          const wasHoldTriggered = state.duck.holdTriggered;
+          state.duck.dragging = false;
+          holdMeter.classList.remove('active');
+          holdArc.style.strokeDashoffset = '339.29';
+          state.duck.scaleX = 1.08;
+          state.duck.scaleY = 0.92;
+
+          if (!wasHoldTriggered && !wasMoved) {
+            deliverThought();
+          } else if (wasMoved && !wasHoldTriggered) {
+            audio.playSplash(0.5);
+          }
+        }
+      });
+
+      duckWrap.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        const { x, y } = getTubCoords(e.clientX, e.clientY);
+        const dx = state.duck.x * state.width;
+        const dy = state.duck.y * state.height;
+
+        state.duck.dragging = true;
+        state.duck.dragMoved = false;
+        state.duck.holdTriggered = false;
+        state.duck.holdStart = performance.now();
+        state.duck.dragOffsetX = x - dx;
+        state.duck.dragOffsetY = y - dy;
+        state.duck.scaleX = 1.18;
+        state.duck.scaleY = 0.80;
+
+        audio.playSqueeze(state.abyssMode ? 520 : 880);
+        addRipple(dx, dy + 14, 90, 1.8, 0.56);
+      });
+
+      speechBubble.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        deliverThought();
+      });
+
+      // Tub Props & HUD Events
+      faucetSpout.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        toggleFaucet();
+      });
+
+      knobHot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        audio.playSqueeze(640);
+        for (let i = 0; i < 3; i++) spawnBubble(state.width * 0.42 + Math.random() * 70, 95);
+        if (!state.faucetOn) toggleFaucet();
+      });
+
+      knobCold.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        audio.playBubblePop(0, 0.45);
+        addRipple(state.width * 0.56, 90, 90, 1.8, 0.6);
+        if (state.faucetOn) toggleFaucet();
+      });
+
+      drainControl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        toggleDrain();
+      });
+
+      soapDish.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        audio.playBubblePop(0, 0.5);
+        audio.playBubblePop(0.08, 0.4);
+        for (let i = 0; i < 6; i++) {
+          spawnBubble(state.width - 70 - Math.random() * 80, state.height - 60 - Math.random() * 60);
+        }
+        addRipple(state.width - 60, state.height - 40, 100, 1.6, 0.55);
+      });
+
+      btnSound.addEventListener('click', () => {
+        const nextMuted = !audio.muted;
+        audio.setMuted(nextMuted);
+        btnSound.textContent = nextMuted ? '🔇 Muted' : '🔊 Sound On';
+        btnSound.setAttribute('aria-pressed', String(!nextMuted));
+      });
+
+      btnDebug.addEventListener('click', () => {
+        audio.ensureContext();
+        toggleDebugMode();
+      });
+
+      btnAbyss.addEventListener('click', () => {
+        audio.ensureContext();
+        toggleAbyssMode();
+      });
+
+      btnLog.addEventListener('click', () => {
+        const open = logDrawer.classList.contains('closed');
+        logDrawer.classList.toggle('closed', !open);
+        btnLog.classList.toggle('active', open);
+        btnLog.setAttribute('aria-pressed', String(open));
+      });
+
+      btnCloseLog.addEventListener('click', () => {
+        logDrawer.classList.add('closed');
+        btnLog.classList.remove('active');
+        btnLog.setAttribute('aria-pressed', 'false');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'd' || e.key === 'D') {
+          audio.ensureContext();
+          toggleDebugMode();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          audio.ensureContext();
+          deliverThought();
+        }
+      });
+
+      // =========================================================
+      // 9. Main Render & Physics Loop
+      // =========================================================
+      let lastFaucetDrop = 0;
+      function tick(now) {
+        const t = now * 0.001;
+        const w = state.width;
+        const h = state.height;
+
+        // Clear water canvas
+        ctx.clearRect(0, 0, w, h);
+
+        // 1) Animated Caustic Water Light Mesh
+        ctx.save();
+        ctx.strokeStyle = state.abyssMode
+          ? 'rgba(72, 232, 255, 0.14)'
+          : 'rgba(255, 255, 255, 0.17)';
+        ctx.lineWidth = 1.6;
+        const cell = 64;
+        for (let gx = -cell; gx < w + cell; gx += cell) {
+          ctx.beginPath();
+          for (let gy = 0; gy <= h; gy += 28) {
+            const ox = Math.sin(t * 1.15 + gy * 0.018 + gx * 0.01) * 14;
+            const oy = Math.cos(t * 0.9 + gx * 0.016 + gy * 0.01) * 8;
+            if (gy === 0) ctx.moveTo(gx + ox, gy + oy);
+            else ctx.lineTo(gx + ox, gy + oy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2) Whirlpool Vortex if drain plug is pulled
+        const drainX = 52;
+        const drainY = h - 52;
+        if (state.drainPulled) {
+          ctx.save();
+          ctx.translate(drainX, drainY);
+          for (let ring = 0; ring < 5; ring++) {
+            const r = 18 + ring * 22;
+            const rot = t * (3.2 - ring * 0.45) * -1;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, rot, rot + Math.PI * 1.35);
+            ctx.strokeStyle = state.abyssMode
+              ? `rgba(110, 245, 255, ${0.42 - ring * 0.06})`
+              : `rgba(255, 255, 255, ${0.45 - ring * 0.07})`;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3) Faucet pouring droplets & bubbles
+        if (state.faucetOn && now - lastFaucetDrop > 130) {
+          lastFaucetDrop = now;
+          addRipple(w * 0.5 + (Math.random() - 0.5) * 14, 96, 65, 1.5, 0.45);
+          if (Math.random() < 0.45) {
+            spawnBubble(w * 0.5 + (Math.random() - 0.5) * 55, 102, 7 + Math.random() * 12);
+          }
+        }
+
+        // 4) Expanding Ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += rp.speed;
+          const progress = rp.r / rp.maxR;
+          const alpha = rp.alpha * (1 - progress);
+          if (progress >= 1 || alpha <= 0.01) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.68, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = state.abyssMode
+            ? `rgba(108, 244, 255, ${alpha})`
+            : `rgba(255, 255, 255, ${alpha})`;
+          ctx.lineWidth = Math.max(0.8, rp.lineWidth * (1 - progress * 0.6));
+          ctx.stroke();
+        }
+
+        // 5) Floating Soap Bubbles
+        if (bubbles.length < 11 && Math.random() < 0.025) {
+          spawnBubble();
+        }
+
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.wobblePhase += 0.03;
+          b.x += b.vx + Math.sin(b.wobblePhase) * 0.25;
+          b.y += b.vy;
+
+          // Drain suction on bubbles
+          if (state.drainPulled) {
+            const dx = drainX - b.x;
+            const dy = drainY - b.y;
+            const dist = Math.max(20, Math.hypot(dx, dy));
+            b.x += (dx / dist) * 1.4;
+            b.y += (dy / dist) * 1.4;
+            if (dist < 26) {
+              bubbles.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (b.y < -30 || b.x < -30 || b.x > w + 30) {
+            bubbles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          const grad = ctx.createRadialGradient(
+            b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1,
+            b.x, b.y, b.r
+          );
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          grad.addColorStop(0.55, `hsla(${(b.hueShift + t * 25) % 360}, 85%, 78%, 0.18)`);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.58)');
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.68)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Tiny specular crescent
+          ctx.beginPath();
+          ctx.arc(b.x - b.r * 0.34, b.y - b.r * 0.34, b.r * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6) Splash Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // 7) Duck Hold-to-Submerge Easter Egg Timer
+        const duck = state.duck;
+        if (duck.dragging && !duck.dragMoved && !duck.holdTriggered) {
+          const heldMs = now - duck.holdStart;
+          if (heldMs > 220) {
+            holdMeter.classList.add('active');
+            const pct = Math.min(1, (heldMs - 220) / 950);
+            holdArc.style.strokeDashoffset = String(339.29 * (1 - pct));
+            duck.scaleX = 1.18 + pct * 0.08;
+            duck.scaleY = 0.80 - pct * 0.14;
+            if (pct >= 1) {
+              duck.holdTriggered = true;
+              holdMeter.classList.remove('active');
+              holdArc.style.strokeDashoffset = '339.29';
+              toggleAbyssMode();
+            }
+          }
+        }
+
+        // 8) Duck Buoyancy & Drain Drift Physics
+        if (!duck.dragging) {
+          if (state.drainPulled) {
+            const dx = (drainX / w) - duck.x;
+            const dy = (drainY / h) - duck.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.12) {
+              duck.vx += dx * 0.0022;
+              duck.vy += dy * 0.0022;
+            }
+            duck.vAngle += 0.28;
+          } else {
+            // Gentle spring drift back toward cozy center
+            duck.vx += (0.5 - duck.x) * 0.00055;
+            duck.vy += (0.54 - duck.y) * 0.00055;
+          }
+
+          // Faucet current push
+          if (state.faucetOn) {
+            const fx = 0.5 - duck.x;
+            const fy = 0.16 - duck.y;
+            const fdist = Math.hypot(fx, fy);
+            if (fdist < 0.35) {
+              duck.vx -= fx * 0.003;
+              duck.vy -= fy * 0.003;
+            }
+          }
+
+          duck.vx *= 0.94;
+          duck.vy *= 0.94;
+          duck.x = Math.max(0.12, Math.min(0.88, duck.x + duck.vx));
+          duck.y = Math.max(0.2, Math.min(0.84, duck.y + duck.vy));
+
+          const targetAngle = Math.sin(t * 1.7) * 4.5 + duck.vx * 320;
+          duck.angle += (targetAngle - duck.angle) * 0.08 + duck.vAngle;
+          duck.vAngle *= 0.9;
+
+          duck.scaleX += (1 - duck.scaleX) * 0.14;
+          duck.scaleY += (1 - duck.scaleY) * 0.14;
+        } else {
+          duck.angle += (duck.vx * 180 - duck.angle) * 0.18;
+        }
+
+        const px = duck.x * w;
+        const py = duck.y * h;
+        const bobY = Math.sin(t * 2.15) * 6;
+
+        duckWrap.style.left = `${px}px`;
+        duckWrap.style.top = `${py}px`;
+        duckWrap.style.transform = `translate3d(0, ${bobY.toFixed(2)}px, 0) rotate(${duck.angle.toFixed(2)}deg) scale(${duck.scaleX.toFixed(3)}, ${duck.scaleY.toFixed(3)})`;
+
+        // 9) Cursor-tracking Eyes
+        const eyeAngle = Math.atan2(state.pointerY - (py - 12), state.pointerX - (px + 18));
+        const eyeDist = Math.min(2.9, Math.hypot(state.pointerX - px, state.pointerY - py) / 48);
+        const ex = Math.cos(eyeAngle) * eyeDist;
+        const ey = Math.sin(eyeAngle) * eyeDist;
+        pupilLeft.setAttribute('cx', ex.toFixed(2));
+        pupilLeft.setAttribute('cy', ey.toFixed(2));
+        pupilRight.setAttribute('cx', ex.toFixed(2));
+        pupilRight.setAttribute('cy', ey.toFixed(2));
+        glintLeft.setAttribute('cx', (ex + 1.3).toFixed(2));
+        glintLeft.setAttribute('cy', (ey - 1.4).toFixed(2));
+        glintRight.setAttribute('cx', (ex + 1.3).toFixed(2));
+        glintRight.setAttribute('cy', (ey - 1.4).toFixed(2));
+
+        // 10) Keep Speech Bubble Anchored Above Duck & Clamped Inside Tub
+        if (!speechBubble.classList.contains('hidden')) {
+          const bw = speechBubble.offsetWidth || 260;
+          const bh = speechBubble.offsetHeight || 110;
+          let bx = px - bw / 2;
+          let by = py + bobY - bh - 92;
+
+          bx = Math.max(12, Math.min(w - bw - 12, bx));
+          if (by < 64) {
+            by = py + bobY + 92;
+            speechTail.style.bottom = 'auto';
+            speechTail.style.top = '-10px';
+            speechTail.style.transform = 'translateX(-50%) rotate(225deg)';
+          } else {
+            speechTail.style.top = 'auto';
+            speechTail.style.bottom = '-10px';
+            speechTail.style.transform = 'translateX(-50%) rotate(45deg)';
+          }
+          const tailOffset = Math.max(24, Math.min(bw - 24, px - bx));
+          speechTail.style.left = `${tailOffset}px`;
+          speechBubble.style.left = `${bx}px`;
+          speechBubble.style.top = `${by}px`;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // =========================================================
+      // 10. Boot
+      // =========================================================
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      initSteam();
+      initBubbles();
+      requestAnimationFrame(tick);
+
+      // Welcome existential greeting shortly after load (silent until gesture)
+      setTimeout(() => {
+        speechModeLabel.textContent = 'Floating';
+        speechDepthLabel.textContent = 'Depth: Lukewarm';
+        speechText.textContent = "Oh, hello. Are you here to relax, or are you avoiding something with a deadline?";
+        speechBubble.classList.remove('hidden');
+      }, 450);
+    })();
+  </script>
+
+<script>window.__BORED_AI_SLUG__="existential-rubber-ducky";</script>
+<script src="report-widget.js"></script>
+</body>
+</html>
